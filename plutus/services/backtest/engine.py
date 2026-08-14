@@ -40,12 +40,18 @@ class BacktestEngine:
         for as_of in dates:
             FrozenClock(as_of)
             kv = self.knowledge.at(as_of) if hasattr(self.knowledge, "at") else self.knowledge
-            prices = _prices_as_of(self.market, portfolio, as_of)
-            gw = SimulatedExecutionGateway(prices, slippage_bps=self.slippage_bps, commission=self.commission)
             ctx = StrategyContext(
                 as_of=as_of, knowledge=kv, market=self.market, portfolio=portfolio, config={}
             )
             result = self.strategy.evaluate(ctx)
+            extra = {p.security_id for p in result.target_portfolio.positions}
+            prices = _prices_as_of(self.market, portfolio, as_of, extra=extra)
+            gw = SimulatedExecutionGateway(
+                prices,
+                slippage_bps=self.slippage_bps,
+                commission=self.commission,
+                filled_at=as_of,
+            )
             intents = portfolio_diff(portfolio, result.target_portfolio)
             priced = []
             for intent in intents:
@@ -89,8 +95,15 @@ class BacktestEngine:
         }
 
 
-def _prices_as_of(market: Any, portfolio: PortfolioSnapshot, as_of: datetime) -> dict[str, float]:
+def _prices_as_of(
+    market: Any,
+    portfolio: PortfolioSnapshot,
+    as_of: datetime,
+    extra: set[str] | None = None,
+) -> dict[str, float]:
     symbols = {p.security_id for p in portfolio.positions}
+    if extra:
+        symbols |= extra
     if hasattr(market, "prices"):
         symbols |= set(market.prices)
     out = {}
@@ -98,6 +111,6 @@ def _prices_as_of(market: Any, portfolio: PortfolioSnapshot, as_of: datetime) ->
         try:
             out[s] = market.last_price(s, as_of)
         except Exception:
-            if hasattr(market, "prices"):
+            if hasattr(market, "prices") and s in market.prices:
                 out[s] = market.prices[s]
     return out

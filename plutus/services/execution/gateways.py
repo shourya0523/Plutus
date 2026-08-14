@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import UTC, datetime
 from typing import Protocol, runtime_checkable
 
 from plutus.domain.exceptions import LiveTradingDisabled
@@ -33,10 +34,18 @@ class ExecutionGateway(Protocol):
 
 
 class SimulatedExecutionGateway:
-    def __init__(self, prices: dict[str, float], *, slippage_bps: float = 0.0, commission: float = 0.0) -> None:
+    def __init__(
+        self,
+        prices: dict[str, float],
+        *,
+        slippage_bps: float = 0.0,
+        commission: float = 0.0,
+        filled_at: datetime | None = None,
+    ) -> None:
         self.prices = prices
         self.slippage_bps = slippage_bps
         self.commission = commission
+        self.filled_at = filled_at or datetime.now(UTC)
         self.orders: dict[str, BrokerOrder] = {}
         self.fills: list[Fill] = []
 
@@ -44,8 +53,6 @@ class SimulatedExecutionGateway:
         return [PreflightResult(i.intent_id, True) for i in intents]
 
     def submit(self, approved: list[ApprovedOrder]) -> list[BrokerOrder]:
-        from datetime import UTC, datetime
-
         out: list[BrokerOrder] = []
         for a in approved:
             order = BrokerOrder(
@@ -70,7 +77,7 @@ class SimulatedExecutionGateway:
                     quantity=a.quantity,
                     price=fill_px,
                     fee=self.commission,
-                    filled_at=datetime.now(UTC),
+                    filled_at=self.filled_at,
                 )
             )
             self.orders[order.broker_order_id] = order
