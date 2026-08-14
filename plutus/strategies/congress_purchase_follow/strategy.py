@@ -27,41 +27,7 @@ class CongressPurchaseFollowStrategy:
 
     def evaluate(self, ctx: StrategyContext) -> StrategyResult:
         cfg = self.config
-        rows: list[DisclosureTransaction] = []
-        if hasattr(ctx.knowledge, "disclosures"):
-            rows = ctx.knowledge.disclosures()
-        scored: dict[str, float] = {}
-        signals: list[Signal] = []
-        for row in rows:
-            if row.transaction_type not in cfg.transaction_types:
-                continue
-            if cfg.owners and row.owner not in cfg.owners:
-                continue
-            mid = _mid(row)
-            if mid is not None and mid < cfg.min_reported_amount:
-                continue
-            kt = row.timestamps.first_seen_at or row.timestamps.published_at
-            if kt is None:
-                continue
-            age = (ctx.as_of - kt).days
-            if age > cfg.max_disclosure_age_days:
-                continue
-            if age < cfg.entry_delay_days:
-                continue
-            sid = row.resolved_security_id or row.disclosed_ticker
-            if not sid:
-                continue
-            if cfg.universe and sid not in cfg.universe:
-                continue
-            scored[sid] = scored.get(sid, 0.0) + (mid or 1.0)
-            signals.append(
-                Signal(
-                    name="congress_purchase",
-                    security_id=sid,
-                    confidence=min(1.0, (mid or 0) / 50_000),
-                    metadata={"filer": row.filer_id, "filing_id": row.filing_id},
-                )
-            )
+        signals, scored = select_congress_candidates(ctx, cfg)
         if not scored:
             return StrategyResult(
                 signals=[],
@@ -94,7 +60,7 @@ class CongressPurchaseFollowStrategy:
         )
 
 
-def _mid(row: DisclosureTransaction) -> float | None:
+def mid_amount(row: DisclosureTransaction) -> float | None:
     if row.amount_min is None and row.amount_max is None:
         return None
     if row.amount_min is None:
@@ -102,3 +68,46 @@ def _mid(row: DisclosureTransaction) -> float | None:
     if row.amount_max is None:
         return row.amount_min
     return (row.amount_min + row.amount_max) / 2
+
+
+def select_congress_candidates(
+    ctx: StrategyContext,
+    cfg: CongressPurchaseFollowConfig,
+) -> tuple[list[Signal], dict[str, float]]:
+    """Deterministic PIT filter. LLM must not invent names absent from this set."""
+    rows: list[DisclosureTransaction] = []
+    if hasattr(ctx.knowledge, "disclosures"):
+        rows = ctx.knowledge.disclosures()
+    scored: dict[str, float] = {}
+    signals: list[Signal] = []
+    for row in rows:
+        if row.transaction_type not in cfg.transaction_types:
+            continue
+        if cfg.owners and row.owner not in cfg.owners:
+            continue
+        mid = mid_amount(row)
+        if mid is not None and mid < cfg.min_reported_amount:
+            continue
+        kt = row.timestamps.first_seen_at or row.timestamps.published_at
+        if kt is None:
+            continue
+        age = (ctx.as_of - kt).days
+        if age > cfg.max_disclosure_age_days:
+            continue
+        if age < cfg.entry_delay_days:
+            continue
+        sid = row.resolved_security_id or row.disclosed_ticker
+        if not sid:
+            continue
+        if cfg.universe and sid not in cfg.universe:
+            continue
+        scored[sid] = scored.get(sid, 0.0) + (mid or 1.0)
+        signals.append(
+            Signal(
+                name="congress_purchase",
+                security_id=sid,
+                confidence=min(1.0, (mid or 0) / 50_000),
+                metadata={"filer": row.filer_id, "filing_id": row.filing_id, "asset_raw": row.asset_raw},
+            )
+        )
+    return signals, scored

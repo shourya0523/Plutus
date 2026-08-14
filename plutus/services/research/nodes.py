@@ -1,12 +1,15 @@
 from __future__ import annotations
 
+import json
 from datetime import datetime
+from pathlib import Path
 from typing import Any, Protocol, runtime_checkable
 
 from pydantic import BaseModel, Field
 
+from plutus.domain.enums import ExitKind
 from plutus.domain.ids import new_id
-from plutus.domain.models import Fact, Thesis
+from plutus.domain.models import ExitPlan, Fact, Thesis
 
 
 class LLMRequest(BaseModel):
@@ -36,16 +39,49 @@ class ReplayLLMProvider:
     def __init__(self, artifacts: dict[str, LLMResponse]) -> None:
         self.artifacts = artifacts
 
+    @classmethod
+    def from_json_path(cls, path: Path | str) -> ReplayLLMProvider:
+        raw = json.loads(Path(path).read_text())
+        return cls({k: LLMResponse(**v) for k, v in raw.items()})
+
     def complete(self, req: LLMRequest) -> LLMResponse:
-        key = f"{req.prompt_version}:{req.model}"
-        if key not in self.artifacts:
-            raise KeyError(f"missing frozen artifact {key}")
-        return self.artifacts[key]
+        sid = req.payload.get("security_id")
+        keys = []
+        if sid:
+            keys.append(f"{req.prompt_version}:{req.model}:{sid}")
+        keys.append(f"{req.prompt_version}:{req.model}")
+        for key in keys:
+            if key in self.artifacts:
+                return self.artifacts[key]
+        raise KeyError(f"missing frozen artifact {keys}")
 
 
-class LiveLLMProvider:
-    def complete(self, req: LLMRequest) -> LLMResponse:
-        raise NotImplementedError("live LLM skipped in CI")
+def parse_exit_plan(raw: Any) -> ExitPlan | None:
+    """LLM overlay may omit or malform an exit; missing plan means skip, not invent."""
+    if raw is None:
+        return None
+    if isinstance(raw, ExitPlan):
+        return raw
+    if not isinstance(raw, dict):
+        return None
+    kind = raw.get("kind")
+    if kind is None:
+        return None
+    try:
+        parsed_kind = ExitKind(kind)
+    except ValueError:
+        return None
+    plan = ExitPlan(
+        kind=parsed_kind,
+        event_trigger=raw.get("event_trigger"),
+        limit_price=raw.get("limit_price"),
+        rationale=raw.get("rationale"),
+    )
+    if plan.kind == ExitKind.EVENT_TRIGGER and not (plan.event_trigger or "").strip():
+        return None
+    if plan.kind == ExitKind.LIMIT_PRICE and plan.limit_price is None:
+        return None
+    return plan
 
 
 def collect_evidence(req: LLMRequest, llm: LLMProvider) -> list[Fact]:
@@ -87,6 +123,14 @@ def build_thesis(req: LLMRequest, llm: LLMProvider, facts: list[Fact]) -> Thesis
         model_name=req.model,
         prompt_version=req.prompt_version,
         rationale=resp.rationale,
+        news_summary=o.get("news_summary"),
+        fundamental_link=o.get("fundamental_link"),
+        sector=o.get("sector"),
+        proposed_weight=o.get("proposed_weight"),
+        entry_limit_price=o.get("entry_limit_price"),
+        entry_reasonable=o.get("entry_reasonable"),
+        tax_notes=o.get("tax_notes"),
+        exit_plan=parse_exit_plan(o.get("exit_plan")),
     )
 
 

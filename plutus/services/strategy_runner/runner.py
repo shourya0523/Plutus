@@ -49,7 +49,7 @@ class StrategyRunner:
                 intent.security_id, as_of
             )
             qty = intent.notional / px if px else 0.0
-            priced.append(intent.model_copy(update={"quantity": qty}))
+            priced.append(intent.model_copy(update={"quantity": qty, "last_price": px}))
         approved, decisions = self.risk.evaluate(priced, portfolio)
         orders = self.gateway.submit(approved)
         fills = getattr(self.gateway, "fills", [])

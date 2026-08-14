@@ -12,7 +12,8 @@ def empty_portfolio(as_of: datetime, cash: float) -> PortfolioSnapshot:
 
 def portfolio_diff(current: PortfolioSnapshot, target: TargetPortfolio) -> list[OrderIntent]:
     current_weights = {p.security_id: p.weight for p in current.positions}
-    target_weights = {p.security_id: p.weight for p in target.positions}
+    targets = {p.security_id: p for p in target.positions}
+    target_weights = {sid: p.weight for sid, p in targets.items()}
     symbols = set(current_weights) | set(target_weights)
     intents: list[OrderIntent] = []
     nav = current.nav
@@ -29,6 +30,12 @@ def portfolio_diff(current: PortfolioSnapshot, target: TargetPortfolio) -> list[
         notional = abs(delta_w) * nav
         px = current_px.get(symbol) or (notional if notional else 1.0)
         qty = notional / px if px else 0.0
+        tp = targets.get(symbol)
+        event_trigger = None
+        exit_limit = None
+        if tp and tp.exit_plan:
+            event_trigger = tp.exit_plan.event_trigger
+            exit_limit = tp.exit_plan.limit_price
         intents.append(
             OrderIntent(
                 security_id=symbol,
@@ -37,6 +44,12 @@ def portfolio_diff(current: PortfolioSnapshot, target: TargetPortfolio) -> list[
                 notional=notional,
                 strategy_id=target.strategy_id,
                 strategy_version=target.strategy_version,
+                thesis_ids=list(tp.thesis_ids) if tp else [],
+                entry_limit_price=tp.entry_limit_price if tp else None,
+                event_trigger=event_trigger,
+                exit_limit_price=exit_limit,
+                tax_notes=tp.tax_notes if tp else None,
+                sector=tp.sector if tp else None,
             )
         )
     return intents

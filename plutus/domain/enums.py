@@ -98,3 +98,14 @@ class ThirteenFSignalKind(StrEnum):
     CONSENSUS = "consensus"
     SECTOR_NEUTRAL = "sector_neutral"
     PERSISTENCE = "persistence"
+
+
+class ExitKind(StrEnum):
+    EVENT_TRIGGER = "EVENT_TRIGGER"
+    LIMIT_PRICE = "LIMIT_PRICE"
+
+
+class AccountType(StrEnum):
+    TAXABLE = "TAXABLE"
+    IRA = "IRA"
+    UNKNOWN = "UNKNOWN"

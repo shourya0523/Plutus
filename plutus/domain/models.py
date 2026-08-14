@@ -6,7 +6,9 @@ from typing import Any
 from pydantic import BaseModel, ConfigDict, Field
 
 from plutus.domain.enums import (
+    AccountType,
     DatasetQuality,
+    ExitKind,
     ExperimentStatus,
     JobStatus,
     KnowledgeTimeQuality,
@@ -46,10 +48,33 @@ class Signal(FrozenModel):
     metadata: dict[str, Any] = Field(default_factory=dict)
 
 
+class ExitPlan(FrozenModel):
+    kind: ExitKind
+    event_trigger: str | None = None
+    limit_price: float | None = None
+    rationale: str | None = None
+
+
+class PersonalInvestmentContext(FrozenModel):
+    """Owner constraints the LLM may read; risk still enforces them."""
+
+    account_type: AccountType = AccountType.TAXABLE
+    tax_lot_method: str = "FIFO"
+    mandate: str = "personal long-term taxable account"
+    max_short_term_gain_usd: float | None = None
+    recently_sold: list[dict[str, Any]] = Field(default_factory=list)
+    sector_caps: dict[str, float] = Field(default_factory=dict)
+    notes: str | None = None
+
+
 class TargetPosition(FrozenModel):
     security_id: str
     weight: float
     thesis_ids: list[str] = Field(default_factory=list)
+    sector: str | None = None
+    entry_limit_price: float | None = None
+    exit_plan: ExitPlan | None = None
+    tax_notes: str | None = None
 
 
 class TargetPortfolio(FrozenModel):
@@ -90,6 +115,12 @@ class OrderIntent(FrozenModel):
     strategy_version: str | None = None
     thesis_ids: list[str] = Field(default_factory=list)
     reason: str | None = None
+    entry_limit_price: float | None = None
+    event_trigger: str | None = None
+    exit_limit_price: float | None = None
+    tax_notes: str | None = None
+    last_price: float | None = None
+    sector: str | None = None
 
 
 class RiskDecision(FrozenModel):
@@ -264,6 +295,14 @@ class Thesis(FrozenModel):
     model_name: str | None = None
     prompt_version: str | None = None
     rationale: str | None = None
+    news_summary: str | None = None
+    fundamental_link: str | None = None
+    sector: str | None = None
+    proposed_weight: float | None = None
+    entry_limit_price: float | None = None
+    entry_reasonable: bool | None = None
+    exit_plan: ExitPlan | None = None
+    tax_notes: str | None = None
 
 
 class Fact(FrozenModel):

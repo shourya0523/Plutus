@@ -57,7 +57,7 @@ class BacktestEngine:
             for intent in intents:
                 px = prices.get(intent.security_id) or self.market.last_price(intent.security_id, as_of)
                 qty = intent.notional / px if px else 0.0
-                priced.append(intent.model_copy(update={"quantity": qty}))
+                priced.append(intent.model_copy(update={"quantity": qty, "last_price": px}))
             approved, decisions = self.risk.evaluate(priced, portfolio)
             gw.submit(approved)
             portfolio = apply_fills(portfolio.model_copy(update={"as_of": as_of}), gw.fills, prices)

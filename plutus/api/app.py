@@ -182,6 +182,11 @@ def list_strategies() -> dict[str, Any]:
             {"strategy_id": "congress_consensus", "version": "1", "mandate": "Multi-filer purchase consensus"},
             {"strategy_id": "thirteen_f_conviction", "version": "1", "mandate": "13F conviction/change signals"},
             {"strategy_id": "thematic_llm", "version": "1", "mandate": "Theme value-chain theses from frozen research"},
+            {
+                "strategy_id": "congress_research",
+                "version": "1",
+                "mandate": "Congressional PIT candidates + LLM thesis/entry/exit/tax overlay",
+            },
         ]
     }
 
