@@ -1,0 +1,60 @@
+name: ci
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env:
+      TRADING_MODE: BACKTEST
+      LIVE_TRADING_ENABLED: "false"
+      DATABASE_URL: sqlite:///:memory:
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v4
+        with:
+          python-version: "3.12"
+      - name: Prohibit live-trading secrets in CI
+        run: |
+          python - <<'PY'
+          import os, sys
+          forbidden = [
+              "PUBLIC_API_KEY",
+              "PUBLIC_SECRET",
+              "PUBLIC_LIVE_TOKEN",
+              "BROKER_WRITE_TOKEN",
+              "LIVE_TRADING_SECRET",
+          ]
+          leaked = [k for k in forbidden if os.environ.get(k)]
+          if leaked:
+              print("CI must not contain live-trading credentials:", leaked)
+              sys.exit(1)
+          if os.environ.get("LIVE_TRADING_ENABLED", "false").lower() in {"1", "true", "yes"}:
+              print("LIVE_TRADING_ENABLED must be false in CI")
+              sys.exit(1)
+          print("CI live-trading prohibition check passed")
+          PY
+      - name: Install
+        run: uv sync --dev
+      - name: Lint
+        run: uv run ruff check plutus apps tests
+      - name: Typecheck
+        run: uv run mypy plutus
+      - name: Test
+        run: uv run pytest tests/unit tests/integration tests/golden tests/point_in_time -q -m "not network and not ocr"
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Web
+        working-directory: apps/web
+        run: |
+          pnpm install --frozen-lockfile || pnpm install
+          pnpm lint
+          pnpm test
+          pnpm build

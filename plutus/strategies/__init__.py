@@ -1,0 +1,1 @@
+from plutus.strategies.dummy.strategy import DummyEqualWeightStrategy

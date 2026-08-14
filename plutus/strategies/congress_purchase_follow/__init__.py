@@ -1,0 +1,1 @@
+from plutus.strategies.congress_purchase_follow.strategy import CongressPurchaseFollowStrategy
