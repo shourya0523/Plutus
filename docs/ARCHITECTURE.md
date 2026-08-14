@@ -47,7 +47,7 @@ class Strategy(Protocol):
 
 Plugins: `dummy`, `congress_purchase_follow`, `congress_consensus`, `congress_research`, `thirteen_f_conviction`, `thematic_llm`.
 
-`congress_research` keeps disclosures as the PIT candidate set. The LLM proposes thesis, entry limit, exit (`event_trigger` or `limit_price`), tax notes, and weights. Deterministic risk still sizes and rejects. LLM must not invent names outside `select_congress_candidates()`. CI replays frozen artifacts; live models require `PLUTUS_LLM_LIVE=1` plus an API key.
+`congress_research` keeps disclosures as the PIT candidate set. The LLM proposes thesis, entry limit, exit (`event_trigger` or `limit_price`), tax notes, and weights. Deterministic risk still sizes and rejects. LLM must not invent names outside `select_congress_candidates()`. CI replays frozen artifacts; live models go through OpenRouter (`PLUTUS_LLM_LIVE=1` + `OPENROUTER_API_KEY`).
 
 ## Safety
 

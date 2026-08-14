@@ -21,13 +21,19 @@ from plutus.domain.models import (
     TargetPortfolio,
     TargetPosition,
 )
-from plutus.providers.llm.live import LiveLLMProvider, llm_provider_from_env
+from plutus.providers.llm.live import (
+    OPENROUTER_CHAT_URL,
+    LiveLLMProvider,
+    llm_provider_from_env,
+    openrouter_headers,
+    resolve_openrouter_model,
+)
 from plutus.providers.market_data.fixture import FixtureMarketDataProvider
 from plutus.providers.market_data.protocol import StubMarketDataView
 from plutus.services.backtest.engine import BacktestEngine
 from plutus.services.knowledge.view import InMemoryKnowledgeView
 from plutus.services.portfolio.accounting import empty_portfolio, portfolio_diff
-from plutus.services.research.nodes import ReplayLLMProvider, parse_exit_plan
+from plutus.services.research.nodes import LLMRequest, ReplayLLMProvider, parse_exit_plan
 from plutus.services.research.overlay import (
     construct_balanced_targets,
     overlay_congress_candidates,
@@ -207,18 +213,15 @@ def test_parse_exit_plan_requires_kind_payload() -> None:
 
 
 def test_live_llm_skipped_without_key(monkeypatch) -> None:
-    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
-    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
     monkeypatch.delenv("PLUTUS_LLM_LIVE", raising=False)
-    provider = LiveLLMProvider(openai_key="", anthropic_key="")
+    provider = LiveLLMProvider(api_key="")
     try:
-        from plutus.services.research.nodes import LLMRequest
-
         provider.complete(
             LLMRequest(
                 prompt_version="congress-thesis-v1",
                 model="replay-model",
-                provider="frozen",
+                provider="openrouter",
                 knowledge_cutoff=AS_OF,
             )
         )
@@ -227,6 +230,50 @@ def test_live_llm_skipped_without_key(monkeypatch) -> None:
         assert "live LLM skipped" in str(exc)
     replay = llm_provider_from_env(frozen_path=str(FROZEN))
     assert isinstance(replay, ReplayLLMProvider)
+
+
+def test_live_llm_posts_to_openrouter(monkeypatch) -> None:
+    captured: dict = {}
+
+    class FakeResp:
+        def raise_for_status(self) -> None:
+            return None
+
+        def json(self) -> dict:
+            return {
+                "choices": [{"message": {"content": '{"claim": "x", "rationale": "y"}'}}],
+                "usage": {"total_tokens": 9},
+            }
+
+    class FakeClient:
+        def __init__(self, timeout: float | None = None) -> None:
+            captured["timeout"] = timeout
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args: object) -> None:
+            return None
+
+        def post(self, url: str, headers: dict | None = None, json: dict | None = None):
+            captured["url"] = url
+            captured["headers"] = headers
+            captured["json"] = json
+            return FakeResp()
+
+    monkeypatch.setattr("plutus.providers.llm.live.httpx.Client", FakeClient)
+    req = LLMRequest(
+        prompt_version="congress-thesis-v1",
+        model="replay-model",
+        provider="openrouter",
+        knowledge_cutoff=AS_OF,
+    )
+    resp = LiveLLMProvider(api_key="sk-or-test").complete(req)
+    assert captured["url"] == OPENROUTER_CHAT_URL
+    assert captured["json"]["model"] == resolve_openrouter_model(req.model)
+    assert captured["headers"] == openrouter_headers("sk-or-test")
+    assert resp.output["claim"] == "x"
+    assert resp.rationale == "y"
 
 
 def test_diff_copies_overlay_fields() -> None:
