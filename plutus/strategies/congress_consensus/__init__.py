@@ -1,0 +1,1 @@
+from plutus.strategies.congress_consensus.strategy import CongressConsensusStrategy

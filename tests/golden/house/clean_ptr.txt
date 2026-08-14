@@ -1,0 +1,6 @@
+Asset | Ticker | Owner | Type | Transaction Date | Amount | Description
+NVIDIA Corporation - Common Stock | NVDA | Self | Purchase | 2026-06-01 | $15,001 - $50,000 | periodic
+Apple Inc. | AAPL | Spouse | Sale | 2026-05-15 | $1,001 - $15,000 |
+Call option MSFT 400 01/16/2026 |  | Self | Purchase | 2026-04-02 | $50,001 - $100,000 | MSFT 01/16/2026 Call $400.00
+Unknown Muni Bond |  | Joint | Other | 2026-03-01 | $1,001 - $15,000 |
+MegaCorp Class A |  | Self | Purchase | 2026-02-01 | $1,001 - $15,000 |

@@ -1,0 +1,161 @@
+{
+  "congress-evidence-v1:replay-model:NVDA": {
+    "output": {
+      "facts": [
+        {"source_id": "src_house_nvda", "claim": "Multiple House purchases of NVDA disclosed above $15k", "citation": "PTR NVDA", "supported": true},
+        {"source_id": "src_10k_nvda", "claim": "Data-center GPU demand is the primary revenue driver", "citation": "10-K", "supported": true}
+      ]
+    },
+    "rationale": "Disclosure plus 10-K growth driver, cutoff-bound."
+  },
+  "congress-thesis-v1:replay-model:NVDA": {
+    "output": {
+      "thesis_id": "th_nvda_congress_overlay",
+      "strategy_id": "congress_research",
+      "strategy_version": "1",
+      "security_id": "NVDA",
+      "claim": "Congressional purchases coincide with still-reasonable entry versus datacenter fundamentals.",
+      "horizon_days": 180,
+      "catalysts": ["next earnings", "hyperscaler capex print"],
+      "drivers": ["data-center GPU mix"],
+      "counterarguments": ["export controls"],
+      "falsifiers": [{"metric": "data_center_yoy", "operator": "<", "value": 0.0}],
+      "scenario_return": {"bear": -0.25, "base": 0.12, "bull": 0.35},
+      "confidence": 0.68,
+      "news_summary": "No adverse cutoff-bound headline blocking a starter lot.",
+      "fundamental_link": "Entry sized to GPU demand remaining the growth engine, not the filing print.",
+      "sector": "technology",
+      "proposed_weight": 0.08,
+      "entry_limit_price": 52.0,
+      "entry_reasonable": true,
+      "tax_notes": "New taxable lot; no overlapping sale in the wash-sale window.",
+      "exit_plan": {
+        "kind": "EVENT_TRIGGER",
+        "event_trigger": "Data-center revenue growth turns negative YoY",
+        "limit_price": null,
+        "rationale": "Thesis dies if the fundamental driver rolls over."
+      }
+    },
+    "rationale": "Buy only while last price is at or below the fundamental entry cap."
+  },
+  "congress-skeptic-v1:replay-model:NVDA": {
+    "output": {
+      "counterarguments": ["valuation already discounts perfect execution", "policy risk on exports"]
+    },
+    "rationale": "Independent skeptic wording."
+  },
+  "congress-quant-v1:replay-model:NVDA": {
+    "output": {"historically_predictive": false, "sample_ic": 0.04, "skip": false, "entry_limit_price": 52.0},
+    "rationale": "Disclosure follow has weak IC; size from fundamentals not copy-trade."
+  },
+  "congress-evidence-v1:replay-model:AAPL": {
+    "output": {
+      "facts": [
+        {"source_id": "src_house_aapl", "claim": "House purchase of AAPL disclosed above $15k", "citation": "PTR AAPL", "supported": true},
+        {"source_id": "src_10k_aapl", "claim": "Services mix supports a quality compounder, not a momentum clip", "citation": "10-K", "supported": true}
+      ]
+    },
+    "rationale": "Services mix as the fundamental hook."
+  },
+  "congress-thesis-v1:replay-model:AAPL": {
+    "output": {
+      "thesis_id": "th_aapl_congress_overlay",
+      "strategy_id": "congress_research",
+      "strategy_version": "1",
+      "security_id": "AAPL",
+      "claim": "Starter lot is reasonable versus services durability if filled at or below the entry cap.",
+      "horizon_days": 365,
+      "catalysts": ["services growth print"],
+      "drivers": ["installed base", "services margin"],
+      "counterarguments": ["China unit risk"],
+      "falsifiers": [{"metric": "services_yoy", "operator": "<", "value": 0.0}],
+      "scenario_return": {"bear": -0.18, "base": 0.08, "bull": 0.2},
+      "confidence": 0.61,
+      "news_summary": "No cutoff-bound product shock.",
+      "fundamental_link": "Entry tied to services compounding, not the politician print.",
+      "sector": "technology",
+      "proposed_weight": 0.07,
+      "entry_limit_price": 85.0,
+      "entry_reasonable": true,
+      "tax_notes": "Long-term taxable hold; FIFO lot if already owned.",
+      "exit_plan": {
+        "kind": "LIMIT_PRICE",
+        "event_trigger": null,
+        "limit_price": 68.0,
+        "rationale": "Hard invalidation if price breaks the quality-compounder thesis zone."
+      }
+    },
+    "rationale": "Limit exit if the compounder thesis is market-invalidated."
+  },
+  "congress-skeptic-v1:replay-model:AAPL": {
+    "output": {
+      "counterarguments": ["multiple already assumes buybacks forever"]
+    },
+    "rationale": "Independent skeptic wording."
+  },
+  "congress-quant-v1:replay-model:AAPL": {
+    "output": {"historically_predictive": false, "sample_ic": 0.01, "skip": false},
+    "rationale": "Weak copy-trade IC."
+  },
+  "congress-evidence-v1:replay-model:AMD": {
+    "output": {
+      "facts": [
+        {"source_id": "src_house_amd", "claim": "House purchase of AMD disclosed above $15k", "citation": "PTR AMD", "supported": true},
+        {"source_id": "src_px_amd", "claim": "Last price already through a reasonable fundamental entry", "citation": "bar", "supported": true}
+      ]
+    },
+    "rationale": "Price has run; skip."
+  },
+  "congress-thesis-v1:replay-model:AMD": {
+    "output": {
+      "thesis_id": "th_amd_congress_overlay",
+      "strategy_id": "congress_research",
+      "strategy_version": "1",
+      "security_id": "AMD",
+      "claim": "Congressional print is not enough; entry is no longer reasonable versus fundamentals.",
+      "horizon_days": 90,
+      "catalysts": [],
+      "drivers": [],
+      "counterarguments": ["chasing extended tape"],
+      "falsifiers": [],
+      "scenario_return": {"bear": -0.2, "base": 0.0, "bull": 0.1},
+      "confidence": 0.3,
+      "news_summary": "No fresh fundamental hook at this print.",
+      "fundamental_link": "Would need a pullback to a valuation tied to GPU share, not the filing.",
+      "sector": "technology",
+      "proposed_weight": 0.0,
+      "entry_limit_price": 90.0,
+      "entry_reasonable": false,
+      "tax_notes": "Do not open a taxable lot while chasing.",
+      "exit_plan": {
+        "kind": "LIMIT_PRICE",
+        "limit_price": 70.0,
+        "rationale": "Only relevant if a later pullback makes entry reasonable."
+      }
+    },
+    "rationale": "Skip; entry not reasonable."
+  },
+  "congress-skeptic-v1:replay-model:AMD": {
+    "output": {
+      "counterarguments": ["filers are late"]
+    },
+    "rationale": "Independent skeptic wording."
+  },
+  "congress-quant-v1:replay-model:AMD": {
+    "output": {"historically_predictive": false, "skip": true, "entry_reasonable": false},
+    "rationale": "Quant skip."
+  },
+  "congress-tax-balance-v1:replay-model": {
+    "output": {
+      "allocations": [
+        {"security_id": "NVDA", "weight": 0.08, "tax_notes": "New taxable lot; no wash-sale overlap."},
+        {"security_id": "AAPL", "weight": 0.07, "tax_notes": "Long-term taxable hold; FIFO if already owned."},
+        {"security_id": "AMD", "weight": 0.05, "tax_notes": "Should be dropped; entry not reasonable."},
+        {"security_id": "TSLA", "weight": 0.04, "tax_notes": "Invented name; must be dropped."}
+      ],
+      "cash_weight": 0.85,
+      "balance_notes": "Technology sleeve stays inside the sector cap; skip AMD; never add names outside the PIT set."
+    },
+    "rationale": "Balance book, respect tax notes, do not invent tradable names."
+  }
+}

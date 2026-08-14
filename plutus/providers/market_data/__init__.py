@@ -1,0 +1,1 @@
+from plutus.providers.market_data.protocol import StubMarketDataView

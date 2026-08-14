@@ -1,0 +1,10 @@
+{
+  "accession": "0001067983-24-000012",
+  "cik": "0001067983",
+  "manager_name": "Berkshire Hathaway",
+  "holdings": [
+    {"cusip": "037833100", "security_id": "AAPL", "value": 174000000000, "shares": 915560382},
+    {"cusip": "023135106", "security_id": "AMZN", "value": 10000000000, "shares": 10000000},
+    {"cusip": "67066G104", "security_id": "NVDA", "value": 5000000000, "shares": 40000000}
+  ]
+}

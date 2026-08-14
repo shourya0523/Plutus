@@ -1,0 +1,1 @@
+from plutus.strategies.congress_research.strategy import CongressResearchConfig, CongressResearchStrategy

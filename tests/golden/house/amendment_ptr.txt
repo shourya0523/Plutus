@@ -1,0 +1,2 @@
+Asset | Ticker | Owner | Type | Transaction Date | Amount
+Amendment NVDA | NVDA | Self | Purchase | 2026-06-01 | $100,001 - $250,000

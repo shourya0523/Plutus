@@ -1,0 +1,39 @@
+{
+  "evidence-v1:replay-model": {
+    "output": {
+      "facts": [
+        {"source_id": "src_10k", "claim": "Datacenter capex rose 40% YoY", "citation": "10-K p.12", "supported": true},
+        {"source_id": "src_blog", "claim": "Power is unconstrained", "citation": null, "supported": false}
+      ]
+    },
+    "rationale": "Extracted two claims from frozen sources.",
+    "tokens": 120
+  },
+  "thesis-v4:replay-model": {
+    "output": {
+      "thesis_id": "th_vrt_fixture",
+      "strategy_id": "thematic_llm",
+      "strategy_version": "1",
+      "security_id": "VRT",
+      "claim": "Datacenter power infrastructure demand is structurally underestimated.",
+      "horizon_days": 365,
+      "catalysts": ["hyperscaler capex revisions"],
+      "drivers": ["rack power density"],
+      "counterarguments": ["capex slowdown"],
+      "falsifiers": [{"metric": "backlog_yoy", "operator": "<", "value": -0.15}],
+      "scenario_return": {"bear": -0.28, "base": 0.18, "bull": 0.51},
+      "confidence": 0.74
+    },
+    "rationale": "Frozen thesis for replay."
+  },
+  "skeptic-v1:replay-model": {
+    "output": {
+      "counterarguments": ["customer concentration", "valuation compression"]
+    },
+    "rationale": "Independent skeptic wording."
+  },
+  "quant-v1:replay-model": {
+    "output": {"historically_predictive": false, "sample_ic": 0.02},
+    "rationale": "Weak historical IC."
+  }
+}
